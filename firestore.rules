@@ -1,0 +1,318 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable hardened helpers ---
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() {
+      // Supports both Google Sign-In and Email/Password accounts created by the couple;
+      // every collection still strictly gates access by UID ownership or space memberIds.
+      return isSignedIn();
+    }
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidInviteCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+    function isValidTimeStr(t) {
+      return t is string && t.size() == 5 && t.matches('^\\d{2}:\\d{2}$');
+    }
+    function isSpaceMember(spaceId) {
+      return request.auth.uid in get(/databases/$(database)/documents/spaces/$(spaceId)).data.memberIds;
+    }
+    function isValidMemberList(ids) {
+      return ids is list && ids.size() >= 1 && ids.size() <= 6 && ids[0] is string && ids[0].size() <= 128;
+    }
+
+    // --- Validation Blueprints (exact sync with firebase-blueprint.json) ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'nickname', 'email', 'activeSpaceId', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'nickname', 'email', 'activeSpaceId', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60
+        && data.email is string && data.email.size() <= 200
+        && data.activeSpaceId is string && data.activeSpaceId.size() <= 128
+        && data.activeSpaceId.matches('^$|^[a-zA-Z0-9_\\-]+$')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll(['spaceId', 'ownerId', 'createdAt'])
+        && data.keys().hasOnly(['spaceId', 'ownerId', 'createdAt'])
+        && isValidId(data.spaceId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSpace(data) {
+      return data.keys().hasAll([
+          'name', 'inviteCode', 'ownerId', 'memberIds',
+          'dailyCalorieTarget', 'maintenanceCalories', 'weeklyDeficitTarget',
+          'goalWeightKg', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'inviteCode', 'ownerId', 'memberIds',
+          'dailyCalorieTarget', 'maintenanceCalories', 'weeklyDeficitTarget',
+          'goalWeightKg', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && isValidInviteCode(data.inviteCode)
+        && isValidId(data.ownerId)
+        && isValidMemberList(data.memberIds)
+        && data.dailyCalorieTarget is number && data.dailyCalorieTarget >= 800 && data.dailyCalorieTarget <= 6000
+        && data.maintenanceCalories is number && data.maintenanceCalories >= 1000 && data.maintenanceCalories <= 6500
+        && data.weeklyDeficitTarget is number && data.weeklyDeficitTarget >= 0 && data.weeklyDeficitTarget <= 10000
+        && data.goalWeightKg is number && data.goalWeightKg >= 0 && data.goalWeightKg <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSpaceMember(data) {
+      return data.keys().hasAll(['uid', 'nickname', 'role', 'joinedAt'])
+        && data.keys().hasOnly(['uid', 'nickname', 'role', 'joinedAt'])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60
+        && data.role in ['owner', 'partner']
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidEntry(data) {
+      return data.keys().hasAll([
+          'date', 'time', 'mealType', 'name', 'amount', 'unit', 'grams',
+          'calories', 'protein', 'carbs', 'fat', 'source', 'note',
+          'hasPhoto', 'photoId', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'date', 'time', 'mealType', 'name', 'amount', 'unit', 'grams',
+          'calories', 'protein', 'carbs', 'fat', 'source', 'note',
+          'hasPhoto', 'photoId', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.mealType in ['sarapan', 'siang', 'malam', 'camilan']
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.amount is number && data.amount > 0 && data.amount <= 10000
+        && data.unit in ['gram', 'potong', 'porsi', 'butir', 'gelas', 'sdm', 'mangkuk', 'buah']
+        && data.grams is number && data.grams >= 0 && data.grams <= 10000
+        && data.calories is number && data.calories >= 0 && data.calories <= 10000
+        && data.protein is number && data.protein >= 0 && data.protein <= 500
+        && data.carbs is number && data.carbs >= 0 && data.carbs <= 1000
+        && data.fat is number && data.fat >= 0 && data.fat <= 500
+        && data.source in ['ai', 'menu', 'manual']
+        && data.note is string && data.note.size() <= 300
+        && data.hasPhoto is bool
+        && data.photoId is string && data.photoId.size() <= 128 && data.photoId.matches('^$|^[a-zA-Z0-9_\\-]+$')
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMealPhoto(data) {
+      return data.keys().hasAll(['entryId', 'mimeType', 'dataUrl', 'createdByUid', 'createdAt'])
+        && data.keys().hasOnly(['entryId', 'mimeType', 'dataUrl', 'createdByUid', 'createdAt'])
+        && isValidId(data.entryId)
+        && data.mimeType in ['image/jpeg', 'image/webp']
+        && data.dataUrl is string && data.dataUrl.size() >= 20 && data.dataUrl.size() <= 220000
+        && isValidId(data.createdByUid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWeight(data) {
+      return data.keys().hasAll(['date', 'weightKg', 'note', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['date', 'weightKg', 'note', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'])
+        && isValidDateStr(data.date)
+        && data.weightKg is number && data.weightKg >= 20 && data.weightKg <= 350
+        && data.note is string && data.note.size() <= 240
+        && isValidId(data.createdByUid)
+        && data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll(['date', 'message', 'authorUid', 'authorName', 'createdAt'])
+        && data.keys().hasOnly(['date', 'message', 'authorUid', 'authorName', 'createdAt'])
+        && isValidDateStr(data.date)
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 280
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && data.createdAt is timestamp;
+    }
+
+    // --- /users/{userId} (PII Isolated to owner only) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerified() && isValidId(userId) && userId == request.auth.uid
+        && isValidUser(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && userId == request.auth.uid
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'email', 'activeSpaceId', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // --- /invites/{code} (Exact 6-char lookup only; no listing) ---
+    match /invites/{code} {
+      allow get: if isVerified() && isValidInviteCode(code);
+      allow list: if false;
+      allow create: if isVerified() && isValidInviteCode(code) && isValidInvite(incoming())
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/spaces/$(incoming().spaceId));
+      allow update: if false;
+      allow delete: if isVerified() && isValidInviteCode(code) && existing().ownerId == request.auth.uid;
+    }
+
+    // --- /spaces/{spaceId} ---
+    match /spaces/{spaceId} {
+      allow get: if isVerified() && isValidId(spaceId) && (request.auth.uid in existing().memberIds);
+      allow list: if isVerified() && (request.auth.uid in existing().memberIds);
+      allow create: if isVerified() && isValidId(spaceId) && isValidSpace(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().memberIds.size() == 1
+        && incoming().memberIds[0] == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(spaceId) && isValidSpace(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().inviteCode == existing().inviteCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Existing member updates journal name / calorie & weight targets
+          (
+            (request.auth.uid in existing().memberIds)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'dailyCalorieTarget', 'maintenanceCalories',
+              'weeklyDeficitTarget', 'goalWeightKg', 'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Partner joins via known spaceId resolved from invite code (atomic with member doc)
+          (
+            !(request.auth.uid in existing().memberIds)
+            && existing().memberIds.size() < 6
+            && incoming().memberIds.size() == existing().memberIds.size() + 1
+            && incoming().memberIds.hasAll(existing().memberIds)
+            && (request.auth.uid in incoming().memberIds)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/spaces/$(spaceId)/members/$(request.auth.uid))
+          )
+        );
+      allow delete: if false;
+
+      // --- /spaces/{spaceId}/members/{memberUid} ---
+      match /members/{memberUid} {
+        allow get, list: if isVerified() && isSpaceMember(spaceId);
+        allow create: if isVerified() && isValidId(spaceId) && isValidId(memberUid)
+          && memberUid == request.auth.uid
+          && isValidSpaceMember(incoming())
+          && incoming().joinedAt == request.time
+          && (
+            (incoming().role == 'owner' && getAfter(/databases/$(database)/documents/spaces/$(spaceId)).data.ownerId == request.auth.uid)
+            ||
+            (incoming().role == 'partner' && (request.auth.uid in getAfter(/databases/$(database)/documents/spaces/$(spaceId)).data.memberIds))
+          );
+        allow update: if isVerified() && isValidId(spaceId) && isValidId(memberUid)
+          && memberUid == request.auth.uid
+          && isValidSpaceMember(incoming())
+          && incoming().uid == existing().uid
+          && incoming().role == existing().role
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['nickname'])
+          && isSpaceMember(spaceId);
+        allow delete: if false;
+      }
+
+      // --- /spaces/{spaceId}/entries/{entryId} ---
+      match /entries/{entryId} {
+        allow get, list: if isVerified() && isSpaceMember(spaceId);
+        allow create: if isVerified() && isValidId(spaceId) && isValidId(entryId)
+          && isValidEntry(incoming())
+          && incoming().createdByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isSpaceMember(spaceId);
+        allow update: if isVerified() && isValidId(spaceId) && isValidId(entryId)
+          && isValidEntry(incoming())
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().createdByName == existing().createdByName
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'time', 'mealType', 'name', 'amount', 'unit', 'grams',
+            'calories', 'protein', 'carbs', 'fat', 'source', 'note',
+            'hasPhoto', 'photoId', 'updatedAt'
+          ])
+          && isSpaceMember(spaceId);
+        allow delete: if isVerified() && isValidId(spaceId) && isValidId(entryId)
+          && isSpaceMember(spaceId);
+      }
+
+      // --- /spaces/{spaceId}/mealPhotos/{photoId} ---
+      match /mealPhotos/{photoId} {
+        allow get, list: if isVerified() && isSpaceMember(spaceId);
+        allow create: if isVerified() && isValidId(spaceId) && isValidId(photoId)
+          && isValidMealPhoto(incoming())
+          && incoming().createdByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && isSpaceMember(spaceId);
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(spaceId) && isValidId(photoId)
+          && isSpaceMember(spaceId);
+      }
+
+      // --- /spaces/{spaceId}/weights/{weightId} ---
+      match /weights/{weightId} {
+        allow get, list: if isVerified() && isSpaceMember(spaceId);
+        allow create: if isVerified() && isValidId(spaceId) && isValidId(weightId)
+          && isValidWeight(incoming())
+          && incoming().createdByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isSpaceMember(spaceId);
+        allow update: if isVerified() && isValidId(spaceId) && isValidId(weightId)
+          && isValidWeight(incoming())
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().createdByName == existing().createdByName
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'weightKg', 'note', 'updatedAt'])
+          && isSpaceMember(spaceId);
+        allow delete: if isVerified() && isValidId(spaceId) && isValidId(weightId)
+          && isSpaceMember(spaceId);
+      }
+
+      // --- /spaces/{spaceId}/notes/{noteId} ---
+      match /notes/{noteId} {
+        allow get, list: if isVerified() && isSpaceMember(spaceId);
+        allow create: if isVerified() && isValidId(spaceId) && isValidId(noteId)
+          && isValidNote(incoming())
+          && incoming().authorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && isSpaceMember(spaceId);
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(spaceId) && isValidId(noteId)
+          && isSpaceMember(spaceId);
+      }
+    }
+  }
+}

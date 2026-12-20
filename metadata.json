@@ -1,0 +1,6 @@
+{
+  "name": "Catatan Mam",
+  "description": "Jurnal diet dan hitung kalori bersama yang tersinkron real-time dengan estimasi AI teks & foto, cari menu gramasi, serta rekap defisit mingguan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

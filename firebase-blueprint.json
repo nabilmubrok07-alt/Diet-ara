@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil privat pengguna yang menyimpan ruang jurnal aktif dan nama panggilan.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "activeSpaceId": { "type": "string", "maxLength": 128, "pattern": "^$|^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "email", "activeSpaceId", "updatedAt"]
+    },
+    "InviteLookup": {
+      "title": "InviteLookup",
+      "description": "Pemetaan kode undangan 6 karakter ke ID ruang jurnal bersama.",
+      "type": "object",
+      "properties": {
+        "spaceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["spaceId", "ownerId", "createdAt"]
+    },
+    "JournalSpace": {
+      "title": "JournalSpace",
+      "description": "Ruang jurnal diet bersama antara pasangan dengan target kalori harian dan mingguan.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "inviteCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[A-Z0-9]{6}$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberIds": { "type": "array", "description": "Daftar UID anggota (maksimal 6)." },
+        "dailyCalorieTarget": { "type": "number" },
+        "maintenanceCalories": { "type": "number" },
+        "weeklyDeficitTarget": { "type": "number" },
+        "goalWeightKg": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "inviteCode",
+        "ownerId",
+        "memberIds",
+        "dailyCalorieTarget",
+        "maintenanceCalories",
+        "weeklyDeficitTarget",
+        "goalWeightKg",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpaceMember": {
+      "title": "SpaceMember",
+      "description": "Profil publik non-PII anggota di dalam ruang jurnal bersama.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "role": { "type": "string", "enum": ["owner", "partner"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "role", "joinedAt"]
+    },
+    "MealEntry": {
+      "title": "MealEntry",
+      "description": "Satu catatan makanan harian dengan porsi, kalori, makro, sumber input, dan penanda foto.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "time": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
+        "mealType": { "type": "string", "enum": ["sarapan", "siang", "malam", "camilan"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amount": { "type": "number" },
+        "unit": { "type": "string", "enum": ["gram", "potong", "porsi", "butir", "gelas", "sdm", "mangkuk", "buah"] },
+        "grams": { "type": "number" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "source": { "type": "string", "enum": ["ai", "menu", "manual"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "hasPhoto": { "type": "boolean" },
+        "photoId": { "type": "string", "maxLength": 128, "pattern": "^$|^[a-zA-Z0-9_\\-]+$" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "date",
+        "time",
+        "mealType",
+        "name",
+        "amount",
+        "unit",
+        "grams",
+        "calories",
+        "protein",
+        "carbs",
+        "fat",
+        "source",
+        "note",
+        "hasPhoto",
+        "photoId",
+        "createdByUid",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MealPhoto": {
+      "title": "MealPhoto",
+      "description": "Thumbnail foto makanan terkompresi ringan terpisah dari dokumen catatan makanan.",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/webp"] },
+        "dataUrl": { "type": "string", "minLength": 20, "maxLength": 220000 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryId", "mimeType", "dataUrl", "createdByUid", "createdAt"]
+    },
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "Catatan berat badan berkala untuk melihat tren progres diet.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weightKg": { "type": "number" },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "weightKg", "note", "createdByUid", "createdByName", "createdAt", "updatedAt"]
+    },
+    "PartnerNote": {
+      "title": "PartnerNote",
+      "description": "Catatan semangat singkat dari pasangan yang tampil di beranda harian.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "message", "authorUid", "authorName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil privat pengguna (berisi email, hanya bisa diakses pemilik)."
+    },
+    "/invites/{code}": {
+      "schema": { "$ref": "#/entities/InviteLookup" },
+      "description": "Lookup kode undangan 6 karakter untuk bergabung ke ruang jurnal."
+    },
+    "/spaces/{spaceId}": {
+      "schema": { "$ref": "#/entities/JournalSpace" },
+      "description": "Ruang jurnal diet bersama antara pasangan."
+    },
+    "/spaces/{spaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/SpaceMember" },
+      "description": "Daftar anggota non-PII dalam ruang jurnal bersama."
+    },
+    "/spaces/{spaceId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/MealEntry" },
+      "description": "Catatan makanan harian beserta kalori dan makro."
+    },
+    "/spaces/{spaceId}/mealPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/MealPhoto" },
+      "description": "Foto makanan terkompresi ringan terpisah dari dokumen catatan."
+    },
+    "/spaces/{spaceId}/weights/{weightId}": {
+      "schema": { "$ref": "#/entities/WeightEntry" },
+      "description": "Catatan berat badan berkala."
+    },
+    "/spaces/{spaceId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/PartnerNote" },
+      "description": "Pesan semangat singkat antar pasangan."
+    }
+  }
+}
