@@ -37,7 +37,9 @@ import {
   type PartnerNote,
 } from '../types';
 
-const EMPTY_IMAGE = '/src/assets/images/healthy_snack_still_life_1797748075949.jpg';
+import emptyImage from '../assets/images/mam_ara_empty_cute_1797824470762.jpg';
+
+const EMPTY_IMAGE = emptyImage;
 
 interface DailyViewProps {
   space: JournalSpace;
@@ -312,7 +314,7 @@ export function DailyView({
                     cy="68"
                     r={radius}
                     fill="none"
-                    stroke="#EFEAE1"
+                    stroke="#F4E6E2"
                     strokeWidth="10"
                   />
                   <circle
@@ -320,7 +322,7 @@ export function DailyView({
                     cy="68"
                     r={radius}
                     fill="none"
-                    stroke={isOverTarget ? '#B86B24' : '#3F6B54'}
+                    stroke={isOverTarget ? '#C47A3B' : '#4B7A5E'}
                     strokeWidth="10"
                     strokeLinecap="round"
                     strokeDasharray={circumference}
@@ -345,7 +347,7 @@ export function DailyView({
                   </p>
                   <p
                     className={`text-2xl font-semibold tabular-nums ${
-                      isOverTarget ? 'text-[var(--color-amber-ink)]' : 'text-[var(--color-sage-ink)]'
+                      isOverTarget ? 'text-[var(--color-amber-ink)]' : 'text-[var(--color-matcha-ink)]'
                     }`}
                   >
                     {isOverTarget ? '+' : ''}
@@ -478,18 +480,18 @@ export function DailyView({
               </div>
               <div className="p-6 text-center max-w-md mx-auto">
                 <h2 className="font-display text-xl font-semibold text-[var(--color-ink)] mb-1.5">
-                  Belum ada catatan di hari ini
+                  Belum ada catatan mam hari ini
                 </h2>
                 <p className="text-sm text-[var(--color-muted)] leading-relaxed mb-5">
-                  Yuk catat makanan pertama — bisa ketik santai ke AI, upload foto piring, atau cari menu per gram.
+                  Yuk mulai tulis makanan pertama Ara — bisa ketik santai ke AI, foto piring cantik, atau cari menu per gram.
                 </p>
                 <button
                   type="button"
                   onClick={() => onOpenAdd('sarapan')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-[var(--color-sage)] hover:bg-[var(--color-sage-hover)] text-white text-sm font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--color-sage)] hover:bg-[var(--color-sage-hover)] text-white text-sm font-medium transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  Catat makanan pertama
+                  Catat mam pertama
                 </button>
               </div>
             </div>

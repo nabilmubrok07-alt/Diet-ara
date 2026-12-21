@@ -5,26 +5,34 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #fbf9f5;
+  /* Cozy strawberry-cream oat notebook palette for Mam Ara */
+  --color-canvas: #fff9f6;
   --color-surface: #ffffff;
-  --color-surface-soft: #f5f1ea;
-  --color-line: #e9e3d8;
-  --color-line-strong: #d9d0c1;
-  --color-ink: #2b2621;
-  --color-muted: #6e655b;
-  --color-subtle: #8c8276;
+  --color-surface-soft: #fceee9;
+  --color-line: #f1dfdb;
+  --color-line-strong: #e4cac5;
+  --color-ink: #3b2d2a;
+  --color-muted: #7a635e;
+  --color-subtle: #9b837e;
 
-  --color-sage: #3f6b54;
-  --color-sage-hover: #335744;
-  --color-sage-soft: #eaf1ec;
-  --color-sage-ink: #2c4d3c;
+  /* Primary cute dusty-rose accent */
+  --color-sage: #c46878;
+  --color-sage-hover: #af5565;
+  --color-sage-soft: #fcecef;
+  --color-sage-ink: #8f3d4c;
 
-  --color-amber: #b86b24;
-  --color-amber-soft: #f9efe4;
-  --color-amber-ink: #8a4f19;
+  /* Healthy deficit matcha green */
+  --color-matcha: #4b7a5e;
+  --color-matcha-soft: #eaf3ed;
+  --color-matcha-ink: #335942;
 
-  --color-rose: #b84b4b;
-  --color-rose-soft: #f9ecec;
+  /* Soft caramel warning for over-target */
+  --color-amber: #c47a3b;
+  --color-amber-soft: #fbf0e6;
+  --color-amber-ink: #8e521e;
+
+  --color-rose: #bf4a59;
+  --color-rose-soft: #fcedef;
 }
 
 :root {

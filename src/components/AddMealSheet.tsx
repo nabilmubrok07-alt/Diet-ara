@@ -242,6 +242,13 @@ export function AddMealSheet({
           imageMimeType: photo?.mimeType || 'image/jpeg',
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setAiError(
+          'Fitur Tanya AI butuh server aktif (tidak tersedia di GitHub Pages statis). Silakan pakai tab Cari Menu per gram atau Input Manual, atau buka lewat link Publish AI Studio.',
+        );
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setAiError(data?.error || 'Gagal menghitung estimasi. Coba lagi sebentar ya.');
@@ -250,7 +257,9 @@ export function AddMealSheet({
       setAiSummary(String(data.summary || ''));
       setAiItems(Array.isArray(data.items) ? data.items : []);
     } catch {
-      setAiError('Koneksi ke layanan estimasi terganggu. Coba lagi atau pakai tab Cari Menu.');
+      setAiError(
+        'Layanan estimasi AI belum terjangkau dari hosting ini. Silakan pakai tab Cari Menu atau Input Manual ya.',
+      );
     } finally {
       setAiLoading(false);
     }

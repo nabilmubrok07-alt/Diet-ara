@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Calculator, Check, Copy, LogOut, Users } from 'lucide-react';
+import { Calculator, Check, Copy, LogOut, Trash2, Users } from 'lucide-react';
 import { formatNumber } from '../lib/dateUtils';
-import { updateMyNickname, updateSpaceTargets } from '../lib/firestoreService';
+import {
+  clearAllSpaceData,
+  updateMyNickname,
+  updateSpaceTargets,
+} from '../lib/firestoreService';
 import type { JournalSpace, SpaceMember } from '../types';
 
 interface SettingsViewProps {
@@ -43,6 +47,10 @@ export function SettingsView({
   const [calcHeight, setCalcHeight] = useState('158');
   const [calcWeight, setCalcWeight] = useState('56');
   const [calcActivity, setCalcActivity] = useState('1.375');
+
+  // Reset data state
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
     setNickname(currentNickname);
@@ -115,6 +123,23 @@ export function SettingsView({
     setDailyTarget(String(Math.max(1200, tdee - 400)));
     setShowCalc(false);
     onToast('Estimasi TDEE diterapkan (belum disimpan)');
+  }
+
+  async function handleResetAllData() {
+    setResetting(true);
+    try {
+      const deletedCount = await clearAllSpaceData(space.id);
+      setConfirmResetOpen(false);
+      onToast(
+        deletedCount > 0
+          ? `Jurnal dibersihkan (${deletedCount} data dihapus)`
+          : 'Jurnal sudah kosong dan siap dipakai',
+      );
+    } catch {
+      onToast('Gagal membersihkan data jurnal');
+    } finally {
+      setResetting(false);
+    }
   }
 
   return (
@@ -202,8 +227,17 @@ export function SettingsView({
 
           <button
             type="button"
+            onClick={() => setConfirmResetOpen(true)}
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-rose)]/30 bg-[var(--color-rose-soft)]/60 text-sm text-[var(--color-rose)] hover:bg-[var(--color-rose-soft)] transition-colors cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
+            Hapus semua data lama (mulai dari kosong)
+          </button>
+
+          <button
+            type="button"
             onClick={onSignOut}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--color-line-strong)] text-sm text-[var(--color-muted)] hover:text-[var(--color-rose)] hover:border-[var(--color-rose)]/40 hover:bg-[var(--color-rose-soft)]/50 transition-colors cursor-pointer"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-line-strong)] text-sm text-[var(--color-muted)] hover:text-[var(--color-rose)] hover:border-[var(--color-rose)]/40 hover:bg-[var(--color-rose-soft)]/50 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             Keluar dari akun
@@ -371,13 +405,53 @@ export function SettingsView({
             <button
               type="submit"
               disabled={savingTargets}
-              className="w-full sm:w-auto min-h-[46px] px-6 rounded-xl bg-[var(--color-sage)] hover:bg-[var(--color-sage-hover)] text-white text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer"
+              className="w-full sm:w-auto min-h-[46px] px-6 rounded-2xl bg-[var(--color-sage)] hover:bg-[var(--color-sage-hover)] text-white text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer"
             >
               {savingTargets ? 'Menyimpan...' : 'Simpan Pengaturan'}
             </button>
           </form>
         </section>
       </div>
+
+      {confirmResetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 animate-fade-in"
+          onClick={() => !resetting && setConfirmResetOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Konfirmasi hapus semua data"
+        >
+          <div
+            className="w-full max-w-sm bg-[var(--color-surface)] border border-[var(--color-line)] rounded-3xl p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+              Bersihkan semua isi jurnal?
+            </h3>
+            <p className="text-sm text-[var(--color-muted)] leading-relaxed">
+              Semua catatan makanan, foto mam-an, catatan semangat, dan riwayat timbangan lama akan dihapus supaya Ara bisa mulai dari kosong. Target kalori dan kode pasangan tetap aman.
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setConfirmResetOpen(false)}
+                className="min-h-[42px] rounded-xl bg-[var(--color-surface-soft)] text-sm font-medium text-[var(--color-ink)] hover:opacity-90 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={handleResetAllData}
+                className="min-h-[42px] rounded-xl bg-[var(--color-rose)] text-sm font-medium text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              >
+                {resetting ? 'Menghapus...' : 'Ya, bersihkan'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

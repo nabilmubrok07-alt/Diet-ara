@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -463,5 +464,32 @@ export async function deletePartnerNote(spaceId: string, noteId: string): Promis
     await deleteDoc(doc(db, 'spaces', spaceId, 'notes', noteId));
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, path);
+  }
+}
+
+/** Delete all entries, photos, weight logs, and encouragement notes inside a journal space. */
+export async function clearAllSpaceData(spaceId: string): Promise<number> {
+  const subcollections = ['entries', 'mealPhotos', 'weights', 'notes'] as const;
+  let totalDeleted = 0;
+
+  try {
+    for (const sub of subcollections) {
+      const colRef = collection(db, 'spaces', spaceId, sub);
+      const snap = await getDocs(colRef);
+      if (snap.empty) continue;
+
+      const docs = snap.docs;
+      for (let i = 0; i < docs.length; i += 400) {
+        const chunk = docs.slice(i, i + 400);
+        const batch = writeBatch(db);
+        chunk.forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+        totalDeleted += chunk.length;
+      }
+    }
+    photoCache.clear();
+    return totalDeleted;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `spaces/${spaceId}`);
   }
 }

@@ -137,33 +137,33 @@ export function WeeklyView({
 
       {/* Celebratory Weekly Deficit Banner */}
       <section
-        className={`rounded-2xl border p-6 ${
+        className={`rounded-3xl border p-6 ${
           summary.loggedCount === 0
             ? 'bg-[var(--color-surface)] border-[var(--color-line)]'
             : isInDeficit
-              ? 'bg-[var(--color-sage-soft)] border-[var(--color-sage)]/25'
+              ? 'bg-[var(--color-matcha-soft)] border-[var(--color-matcha)]/25'
               : 'bg-[var(--color-amber-soft)] border-[var(--color-amber)]/25'
         }`}
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              {isInDeficit && <Award className="w-5 h-5 text-[var(--color-sage-ink)]" />}
+              {isInDeficit && <Award className="w-5 h-5 text-[var(--color-matcha-ink)]" />}
               <span
                 className={`text-xs font-medium ${
                   summary.loggedCount === 0
                     ? 'text-[var(--color-muted)]'
                     : isInDeficit
-                      ? 'text-[var(--color-sage-ink)]'
+                      ? 'text-[var(--color-matcha-ink)]'
                       : 'text-[var(--color-amber-ink)]'
                 }`}
               >
                 {summary.loggedCount === 0
                   ? 'Belum ada catatan minggu ini'
                   : hitWeeklyGoal
-                    ? 'Target defisit mingguan tercapai'
+                    ? 'Yeay! Target defisit mingguan tercapai'
                     : isInDeficit
-                      ? 'Masuk zona defisit'
+                      ? 'Masuk zona defisit cantik'
                       : 'Di atas batas pemeliharaan'}
               </span>
             </div>
@@ -174,7 +174,7 @@ export function WeeklyView({
                   summary.loggedCount === 0
                     ? 'text-[var(--color-ink)]'
                     : isInDeficit
-                      ? 'text-[var(--color-sage-ink)]'
+                      ? 'text-[var(--color-matcha-ink)]'
                       : 'text-[var(--color-amber-ink)]'
                 }`}
               >
@@ -208,7 +208,7 @@ export function WeeklyView({
             <div className="h-2.5 w-full rounded-full bg-white/70 overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
-                  isInDeficit ? 'bg-[var(--color-sage)]' : 'bg-[var(--color-amber)]'
+                  isInDeficit ? 'bg-[var(--color-matcha)]' : 'bg-[var(--color-amber)]'
                 }`}
                 style={{ width: `${Math.round(deficitRatio * 100)}%` }}
               />
@@ -296,26 +296,26 @@ export function WeeklyView({
                 />
                 <ReferenceLine
                   y={space.dailyCalorieTarget}
-                  stroke="#3F6B54"
+                  stroke="#4B7A5E"
                   strokeDasharray="4 4"
                   strokeWidth={1.5}
                 />
                 <ReferenceLine
                   y={space.maintenanceCalories}
-                  stroke="#B86B24"
+                  stroke="#C47A3B"
                   strokeDasharray="2 4"
                   strokeWidth={1}
                 />
-                <Bar dataKey="calories" radius={[8, 8, 0, 0]} maxBarSize={42}>
+                <Bar dataKey="calories" radius={[10, 10, 0, 0]} maxBarSize={42}>
                   {dayRows.map((entry) => (
                     <Cell
                       key={entry.date}
                       fill={
                         !entry.hasData
-                          ? '#EFEAE1'
+                          ? '#F4E6E2'
                           : entry.isOverTarget
-                            ? '#C97B36'
-                            : '#3F6B54'
+                            ? '#C47A3B'
+                            : '#4B7A5E'
                       }
                     />
                   ))}
@@ -368,7 +368,7 @@ export function WeeklyView({
                       {!row.hasData ? (
                         <span className="text-[var(--color-subtle)] font-normal">Kosong</span>
                       ) : row.deficitVsMaintenance >= 0 ? (
-                        <span className="text-[var(--color-sage-ink)]">
+                        <span className="text-[var(--color-matcha-ink)]">
                           -{formatNumber(row.deficitVsMaintenance)} defisit
                         </span>
                       ) : (

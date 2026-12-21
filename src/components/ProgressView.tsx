@@ -284,23 +284,23 @@ export function ProgressView({ space, uid, nickname, weights, onToast }: Progres
             <div className="w-full h-72 sm:h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 12, right: 16, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFEAE1" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4E6E2" />
                   <XAxis
                     dataKey="label"
-                    tick={{ fill: '#6E655B', fontSize: 12 }}
+                    tick={{ fill: '#7A635E', fontSize: 12 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     domain={yDomain}
-                    tick={{ fill: '#8C8276', fontSize: 11 }}
+                    tick={{ fill: '#9B837E', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     contentStyle={{
-                      borderRadius: '12px',
-                      border: '1px solid #E9E3D8',
+                      borderRadius: '14px',
+                      border: '1px solid #F1DFDB',
                       backgroundColor: '#FFFFFF',
                       fontSize: '12px',
                     }}
@@ -312,7 +312,7 @@ export function ProgressView({ space, uid, nickname, weights, onToast }: Progres
                   {space.goalWeightKg > 0 && (
                     <ReferenceLine
                       y={space.goalWeightKg}
-                      stroke="#3F6B54"
+                      stroke="#4B7A5E"
                       strokeDasharray="4 4"
                       strokeWidth={1.5}
                     />
@@ -320,10 +320,10 @@ export function ProgressView({ space, uid, nickname, weights, onToast }: Progres
                   <Line
                     type="monotone"
                     dataKey="weightKg"
-                    stroke="#3F6B54"
+                    stroke="#C46878"
                     strokeWidth={2.5}
-                    dot={{ r: 4, fill: '#3F6B54', strokeWidth: 0 }}
-                    activeDot={{ r: 6, fill: '#3F6B54' }}
+                    dot={{ r: 4, fill: '#C46878', strokeWidth: 0 }}
+                    activeDot={{ r: 6, fill: '#C46878' }}
                   />
                 </LineChart>
               </ResponsiveContainer>

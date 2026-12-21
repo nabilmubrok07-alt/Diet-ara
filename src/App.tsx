@@ -20,6 +20,7 @@ import {
 import {
   BarChart3,
   BookOpen,
+  Heart,
   Images,
   LineChart as LineChartIcon,
   Plus,
@@ -186,7 +187,7 @@ function CatatanMamApp() {
         const data = snap.data();
         setSpace({
           id: snap.id,
-          name: String(data.name || 'Catatan Mam Ara'),
+          name: String(data.name || 'Mam Ara'),
           inviteCode: String(data.inviteCode || ''),
           ownerId: String(data.ownerId || ''),
           memberIds: Array.isArray(data.memberIds) ? data.memberIds : [],
@@ -409,8 +410,9 @@ function CatatanMamApp() {
     return (
       <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center">
         <div className="text-center space-y-2">
-          <p className="font-display text-2xl font-semibold text-[var(--color-ink)]">
-            Catatan Mam Ara
+          <p className="font-display text-2xl font-semibold text-[var(--color-ink)] inline-flex items-center gap-2">
+            <Heart className="w-5 h-5 text-[var(--color-sage)] fill-[var(--color-sage)]" />
+            Mam Ara
           </p>
           <p className="text-xs text-[var(--color-muted)]">Membuka jurnal...</p>
         </div>
@@ -478,8 +480,9 @@ function CatatanMamApp() {
               setTab('today');
               setSelectedDate(getTodayKey());
             }}
-            className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 font-display text-lg sm:text-xl font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0 cursor-pointer"
           >
+            <Heart className="w-4 h-4 text-[var(--color-sage)] fill-[var(--color-sage)] shrink-0" />
             {space.name}
           </button>
 
@@ -510,7 +513,7 @@ function CatatanMamApp() {
           <button
             type="button"
             onClick={() => openAddSheet()}
-            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-xl bg-[var(--color-sage)] hover:bg-[var(--color-sage-hover)] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-full bg-[var(--color-sage)] hover:bg-[var(--color-sage-hover)] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Catat Mam
